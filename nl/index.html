@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Nederland - Topografie Trainer - maps.meijssen.com</title>
+  <meta name="description" content="Oefen Nederlandse woonplaatsen op een blinde kaart met automatische polygoon- en afstandsberekening.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polygon points=%221 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6%22/><line x1=%228%22 y1=%222%22 x2=%228%22 y2=%2218%22/><line x1=%2216%22 y1=%226%22 x2=%2216%22 y2=%2222%22/></svg>">
+  
+  <!-- Leaflet & MapLibre CSS -->
+  <link rel="stylesheet" href="../vendor/leaflet.css">
+  <link rel="stylesheet" href="../vendor/maplibre-gl.css">
+  <!-- Shared Navigation & Application Styling -->
+  <link rel="stylesheet" href="../css/nav.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div id="app-container">
+    <!-- Top-left controls: Shared page switcher & Settings toggle button -->
+    <div class="top-left-controls">
+      <nav class="site-nav-switcher" aria-label="Onderdeel kiezen">
+        <a href="../nl/" class="site-nav-link active" aria-current="page">NL</a>
+        <a href="../wereld/" class="site-nav-link">Wereld</a>
+        <a href="../vlaggen/" class="site-nav-link">Vlaggen</a>
+      </nav>
+
+      <button id="btn-settings-toggle" class="settings-toggle-btn" aria-label="Instellingen openen" aria-expanded="false" title="Instellingen (kaartstijl, inwoners, provincies, voortgang)">
+        <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+        <span class="settings-toggle-text">Instellingen</span>
+      </button>
+    </div>
+
+    <!-- Settings Panel (Dropdown/Flyout from top-left) -->
+    <div id="settings-backdrop" class="settings-backdrop" hidden></div>
+    <div id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-heading" hidden>
+      <div class="settings-header">
+        <div class="settings-title-wrap">
+          <h2 id="settings-heading" class="settings-title">Instellingen</h2>
+        </div>
+        <button id="btn-settings-close" class="btn-icon-close" aria-label="Instellingen sluiten" title="Sluiten (Escape)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="settings-content">
+        <!-- Kaartstijl Section -->
+        <section class="settings-section">
+          <div class="section-label">Kaartstijl (blinde kaart)</div>
+          <div class="segmented-control" role="radiogroup" aria-label="Kaartstijl selectie">
+            <button type="button" class="segment-btn active" data-style="normal" role="radio" aria-checked="true">
+              Normaal
+            </button>
+            <button type="button" class="segment-btn" data-style="satellite" role="radio" aria-checked="false">
+              Satelliet
+            </button>
+          </div>
+        </section>
+
+        <!-- Marge / Tolerantie Section -->
+        <section class="settings-section">
+          <div class="section-label">Marge</div>
+          <div class="segmented-control" role="radiogroup" aria-label="Toegestane afwijking">
+            <button type="button" class="segment-btn" data-tolerance="0" role="radio" aria-checked="false">
+              Precies goed
+            </button>
+            <button type="button" class="segment-btn active" data-tolerance="3" role="radio" aria-checked="true">
+              Binnen 3 km
+            </button>
+          </div>
+        </section>
+
+        <!-- Categorieën & Omvang Section -->
+        <section class="settings-section">
+          <div class="section-header">
+            <span class="section-label">Categorieën &amp; Omvang</span>
+            <span id="inhabitants-badge" class="section-badge">334 objecten</span>
+          </div>
+          <div class="category-quick-actions">
+            <button type="button" id="btn-cat-all" class="link-btn">Alle categorieën aan</button>
+            <span class="link-sep">/</span>
+            <button type="button" id="btn-cat-places-only" class="link-btn">Alleen woonplaatsen</button>
+          </div>
+          <div id="categories-container" class="categories-list" role="group" aria-label="Categorieën en moeilijkheidsgraad">
+            <!-- Woonplaatsen -->
+            <div class="category-card active" data-category-card="plaats">
+              <div class="category-card-header">
+                <label class="category-toggle-label">
+                  <input type="checkbox" class="category-checkbox" data-category="plaats" checked>
+                  <span class="category-name">Woonplaatsen</span>
+                </label>
+                <span class="category-count-badge" data-category-count="plaats">334</span>
+              </div>
+              <div class="category-tier-row" role="radiogroup" aria-label="Moeilijkheidsgraad Woonplaatsen">
+                <button type="button" class="tier-btn" data-category-tier="plaats" data-tier="1" title="Grote steden (&gt; 50.000 inwoners)">&gt; 50k</button>
+                <button type="button" class="tier-btn active" data-category-tier="plaats" data-tier="2" title="Standaard (&gt; 10.000 inwoners)">&gt; 10k</button>
+                <button type="button" class="tier-btn" data-category-tier="plaats" data-tier="3" title="Middelgroot (&gt; 2.500 inwoners)">&gt; 2,5k</button>
+                <button type="button" class="tier-btn" data-category-tier="plaats" data-tier="4" title="Alle Nederlandse woonplaatsen">Alle</button>
+              </div>
+            </div>
+
+            <!-- Snelwegen -->
+            <div class="category-card" data-category-card="snelweg">
+              <div class="category-card-header">
+                <label class="category-toggle-label">
+                  <input type="checkbox" class="category-checkbox" data-category="snelweg">
+                  <span class="category-name">Snelwegen</span>
+                </label>
+                <span class="category-count-badge" data-category-count="snelweg">0</span>
+              </div>
+              <div class="category-tier-row" role="radiogroup" aria-label="Moeilijkheidsgraad Snelwegen">
+                <button type="button" class="tier-btn" data-category-tier="snelweg" data-tier="1" title="Belangrijkste hoofdaders (&gt; 80 km)">Hoofdwegen</button>
+                <button type="button" class="tier-btn active" data-category-tier="snelweg" data-tier="2" title="Bekende snelwegen (&gt; 25 km)">Middelgroot</button>
+                <button type="button" class="tier-btn" data-category-tier="snelweg" data-tier="3" title="Alle Nederlandse rijkswegen (A-wegen)">Alle A-wegen</button>
+              </div>
+            </div>
+
+            <!-- Rivieren -->
+            <div class="category-card" data-category-card="rivier">
+              <div class="category-card-header">
+                <label class="category-toggle-label">
+                  <input type="checkbox" class="category-checkbox" data-category="rivier">
+                  <span class="category-name">Rivieren</span>
+                </label>
+                <span class="category-count-badge" data-category-count="rivier">0</span>
+              </div>
+              <div class="category-tier-row" role="radiogroup" aria-label="Moeilijkheidsgraad Rivieren">
+                <button type="button" class="tier-btn" data-category-tier="rivier" data-tier="1" title="Grote hoofdrivieren (Rijn, Maas, Waal, IJssel...)">Hoofdrivieren</button>
+                <button type="button" class="tier-btn active" data-category-tier="rivier" data-tier="2" title="Bekende regionale rivieren">Regionaal</button>
+                <button type="button" class="tier-btn" data-category-tier="rivier" data-tier="3" title="Alle rivieren en beken in de dataset">Alle rivieren</button>
+              </div>
+            </div>
+
+            <!-- Kanalen -->
+            <div class="category-card" data-category-card="kanaal">
+              <div class="category-card-header">
+                <label class="category-toggle-label">
+                  <input type="checkbox" class="category-checkbox" data-category="kanaal">
+                  <span class="category-name">Kanalen</span>
+                </label>
+                <span class="category-count-badge" data-category-count="kanaal">0</span>
+              </div>
+              <div class="category-tier-row" role="radiogroup" aria-label="Moeilijkheidsgraad Kanalen">
+                <button type="button" class="tier-btn" data-category-tier="kanaal" data-tier="1" title="Grote hoofdkanalen (Amsterdam-Rijnkanaal, Noordzeekanaal...)">Hoofdkanalen</button>
+                <button type="button" class="tier-btn active" data-category-tier="kanaal" data-tier="2" title="Bekende regionale kanalen en vaarten">Regionaal</button>
+                <button type="button" class="tier-btn" data-category-tier="kanaal" data-tier="3" title="Alle kanalen in de dataset">Alle kanalen</button>
+              </div>
+            </div>
+
+            <!-- Meren & Wateren -->
+            <div class="category-card" data-category-card="meer">
+              <div class="category-card-header">
+                <label class="category-toggle-label">
+                  <input type="checkbox" class="category-checkbox" data-category="meer">
+                  <span class="category-name">Meren &amp; Wateren</span>
+                </label>
+                <span class="category-count-badge" data-category-count="meer">0</span>
+              </div>
+              <div class="category-tier-row" role="radiogroup" aria-label="Moeilijkheidsgraad Meren en Wateren">
+                <button type="button" class="tier-btn" data-category-tier="meer" data-tier="1" title="Grote meren en zeearmen (IJsselmeer, Oosterschelde...)">Grote wateren</button>
+                <button type="button" class="tier-btn active" data-category-tier="meer" data-tier="2" title="Bekende meren, randmeren en plassen">Middelgroot</button>
+                <button type="button" class="tier-btn" data-category-tier="meer" data-tier="3" title="Alle meren en plassen in de dataset">Alle meren</button>
+              </div>
+            </div>
+
+            <!-- Natuurgebieden -->
+            <div class="category-card" data-category-card="natuurgebied">
+              <div class="category-card-header">
+                <label class="category-toggle-label">
+                  <input type="checkbox" class="category-checkbox" data-category="natuurgebied">
+                  <span class="category-name">Natuurgebieden</span>
+                </label>
+                <span class="category-count-badge" data-category-count="natuurgebied">0</span>
+              </div>
+              <div class="category-tier-row" role="radiogroup" aria-label="Moeilijkheidsgraad Natuurgebieden">
+                <button type="button" class="tier-btn" data-category-tier="natuurgebied" data-tier="1" title="Officiële Nationale Parken (21 gebieden)">Nat. Parken</button>
+                <button type="button" class="tier-btn active" data-category-tier="natuurgebied" data-tier="2" title="Nationale Parken en grote Natura 2000-gebieden">Groot N2000</button>
+                <button type="button" class="tier-btn" data-category-tier="natuurgebied" data-tier="3" title="Alle Nationale Parken en Natura 2000-gebieden">Alle natuur</button>
+              </div>
+            </div>
+
+            <!-- Belangrijke gebouwen -->
+            <div class="category-card" data-category-card="gebouw">
+              <div class="category-card-header">
+                <label class="category-toggle-label">
+                  <input type="checkbox" class="category-checkbox" data-category="gebouw">
+                  <span class="category-name">Belangrijke gebouwen</span>
+                </label>
+                <span class="category-count-badge" data-category-count="gebouw">0 / 0</span>
+              </div>
+              <div class="category-tier-row" role="radiogroup" aria-label="Moeilijkheidsgraad Belangrijke gebouwen">
+                <button type="button" class="tier-btn" data-category-tier="gebouw" data-tier="1" title="De bekendste nationale iconen en bouwwerken">Top-iconen</button>
+                <button type="button" class="tier-btn active" data-category-tier="gebouw" data-tier="2" title="Bekende monumenten, musea, stadions en waterwerken">Bekend</button>
+                <button type="button" class="tier-btn" data-category-tier="gebouw" data-tier="3" title="Uitgebreide selectie van bouwwerken en monumenten">Uitgebreid</button>
+              </div>
+            </div>
+
+            <!-- Roeiverenigingen -->
+            <div class="category-card" data-category-card="roeivereniging">
+              <div class="category-card-header">
+                <label class="category-toggle-label">
+                  <input type="checkbox" class="category-checkbox" data-category="roeivereniging">
+                  <span class="category-name">Roeiverenigingen</span>
+                </label>
+                <span class="category-count-badge" data-category-count="roeivereniging">0 / 0</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Provincie Filter Section -->
+        <section class="settings-section">
+          <div class="section-header">
+            <span class="section-label">Provincies</span>
+            <div class="province-quick-actions">
+              <button type="button" id="btn-prov-all" class="link-btn">Heel Nederland</button>
+              <span class="link-sep">/</span>
+              <button type="button" id="btn-prov-clear" class="link-btn">Geen</button>
+            </div>
+          </div>
+          <div id="province-grid" class="province-grid" role="group" aria-label="Provincie selectie">
+            <!-- Dynamically populated 12 province checkboxes -->
+          </div>
+        </section>
+
+        <!-- Voortgang & LocalStorage Section -->
+        <section class="settings-section settings-section-progress">
+          <div class="section-label">Voortgang &amp; Opslag</div>
+          <div class="storage-stats-card">
+            <div class="stat-row">
+              <span class="stat-text">Beheerst in huidige filter:</span>
+              <span class="stat-num"><strong id="stats-current-mastered">0</strong> / <span id="stats-current-total">334</span> (<span id="stats-current-pct">0%</span>)</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-text">Totaal beheerst in Nederland:</span>
+              <span class="stat-num"><strong id="stats-total-mastered">0</strong> / <span id="stats-grand-total">2.503</span></span>
+            </div>
+            <div id="stats-category-breakdown" class="stats-category-breakdown"></div>
+          </div>
+          <button type="button" id="btn-reset-progress" class="btn btn-warning-outline btn-block">
+            Voortgang resetten
+          </button>
+        </section>
+      </div>
+    </div>
+
+    <!-- Kaartlaag schakelaar (Top-right) -->
+    <div class="map-style-toggle" role="group" aria-label="Kaartstijl selectie">
+      <button id="style-normal" class="style-btn active" title="Blinde kaart zonder labels">
+        Normaal
+      </button>
+      <button id="style-sat" class="style-btn" title="Blinde satelliet-luchtfoto zonder labels">
+        Satelliet
+      </button>
+    </div>
+
+    <!-- Opdrachtbalk (Center top prompt card) -->
+    <div class="top-header-bar">
+      <div class="prompt-card">
+        <!-- Main row: Target name & Action buttons -->
+        <div class="prompt-main-row">
+          <div class="target-container">
+            <div class="target-title-wrap">
+              <span id="target-name" class="target-name">Laden...</span>
+              <span id="target-province" class="target-badge">plaats</span>
+            </div>
+            <div id="target-details" class="target-hint" hidden></div>
+          </div>
+
+          <div class="action-controls">
+            <!-- OK Button (active when pin is placed) -->
+            <button id="btn-ok" class="btn btn-primary" disabled title="Bevestig je gok (Enter)">
+              <span>OK</span>
+              <span class="kbd-shortcut">Enter</span>
+            </button>
+            <!-- Volgende Button (active after feedback) -->
+            <button id="btn-next" class="btn btn-next" hidden title="Volgende vraag (Spatie / Enter)">
+              <span>Volgende</span>
+              <span class="kbd-shortcut">Spatie</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary row: Progress counter & Feedback indicator (shown only after OK) -->
+        <div id="prompt-sub-row" class="prompt-sub-row" hidden>
+          <div class="progress-info">
+            <span>Voortgang</span>
+            <div class="progress-bar-track">
+              <div id="progress-fill" class="progress-bar-fill"></div>
+            </div>
+            <span><strong id="mastered-count">0</strong> / <span id="pool-total">334</span></span>
+          </div>
+
+          <!-- Dynamic feedback banner -->
+          <div id="feedback-box" class="feedback-box">
+            <span id="feedback-text"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Leaflet Map Viewport -->
+    <div id="map"></div>
+
+    <!-- Reset Progress Confirmation Modal -->
+    <div id="reset-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" hidden>
+      <div class="modal-card">
+        <h2 id="reset-modal-title" class="modal-title">Voortgang resetten</h2>
+        <p class="modal-text">
+          Weet je zeker dat je alle beheerste objecten wilt wissen? Dit verwijdert je opgeslagen voortgang uit de browser en zet de teller op 0.
+        </p>
+        <div class="modal-actions">
+          <button id="btn-confirm-reset" class="btn btn-danger">Reset voortgang</button>
+          <button id="btn-cancel-reset" class="btn btn-secondary">Annuleren</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion Celebration Modal -->
+    <div id="completion-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="completion-title" hidden>
+      <div class="modal-card">
+        <h2 id="completion-title" class="modal-title">Selectie voltooid</h2>
+        <p id="completion-message" class="modal-text">
+          Je hebt alle objecten in deze selectie <strong>Beheerst</strong>.
+        </p>
+        <div class="modal-actions">
+          <button id="btn-restart" class="btn btn-primary">
+            Opnieuw spelen
+          </button>
+          <button id="btn-open-settings-from-modal" class="btn btn-secondary">
+            Filters wijzigen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor dependencies -->
+  <script src="../vendor/leaflet.js"></script>
+  <script src="../vendor/maplibre-gl.js"></script>
+  <script src="../vendor/leaflet-maplibre-gl.js"></script>
+  <script src="../vendor/topojson-client.min.js"></script>
+  <!-- Geodesic distance & Point-in-polygon math module -->
+  <script src="../js/geometry.js"></script>
+  <!-- Main application script -->
+  <script src="../js/app.js"></script>
+</body>
+</html>

@@ -965,14 +965,15 @@
    * Load TopoJSON datasets (woonplaatsen + extra categories) and start game
    */
   async function loadData() {
+    const basePath = typeof window.APP_BASE_PATH === 'string' ? window.APP_BASE_PATH : '../';
     try {
       const [wpResponse, extraResponse] = await Promise.all([
-        fetch('data/woonplaatsen.topo.json'),
-        fetch('data/extra_features.topo.json').catch(() => null)
+        fetch(`${basePath}data/woonplaatsen.topo.json`),
+        fetch(`${basePath}data/extra_features.topo.json`).catch(() => null)
       ]);
 
       if (!wpResponse || !wpResponse.ok) {
-        throw new Error('Kon data/woonplaatsen.topo.json niet laden');
+        throw new Error(`Kon ${basePath}data/woonplaatsen.topo.json niet laden`);
       }
 
       const wpTopo = await wpResponse.json();
