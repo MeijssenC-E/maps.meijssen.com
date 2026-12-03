@@ -23,9 +23,9 @@ body.flags-page[data-mode="map"] {
 
 .flags-nav-row {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .mode-quick-switcher {
@@ -648,17 +648,55 @@ body.flags-page[data-mode="map"] {
 /* --------------------------------------------------------------------------
    Responsive adjustments
    -------------------------------------------------------------------------- */
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .flags-map-header-bar {
-    top: 98px;
+    top: 102px;
     width: calc(100% - 24px);
     max-width: 600px;
   }
 }
 
+@media (max-width: 960px) {
+  .flags-top-left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .flags-nav-row {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .mode-quick-switcher {
+    align-self: center;
+    justify-content: center;
+  }
+
+  .flags-map-header-bar {
+    top: 100px;
+    width: calc(100% - 20px);
+    max-width: 580px;
+  }
+
+  .flags-workspace {
+    padding: 108px 14px 24px;
+    align-items: flex-start;
+  }
+
+  .flags-settings-panel {
+    top: 56px;
+    max-height: calc(100vh - 72px);
+  }
+}
+
 @media (max-width: 720px) {
   .flags-workspace {
-    padding: 104px 12px 24px;
+    padding: 106px 12px 24px;
     align-items: flex-start;
   }
 
@@ -712,38 +750,30 @@ body.flags-page[data-mode="map"] {
   }
 
   .map-flag-thumb-btn {
-    width: 72px;
-    height: 48px;
+    width: 68px;
+    height: 46px;
   }
 
   .map-flag-title {
-    font-size: 15.5px;
-  }
-
-  .flags-settings-panel {
-    top: 94px;
-    max-height: calc(100vh - 106px);
+    font-size: 15px;
   }
 }
 
 @media (max-width: 640px) {
-  .flags-top-left {
-    top: 8px;
-    left: 8px;
-    gap: 6px;
-  }
-
-  .flags-nav-row {
-    gap: 6px;
+  .mode-quick-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .mode-pill-btn {
-    padding: 5px 8px;
-    font-size: 11.5px;
+    padding: 6px 8px;
+    font-size: 12px;
+    text-align: center;
   }
 
   .flags-map-header-bar {
-    top: 86px;
-    width: calc(100% - 16px);
+    top: 102px;
+    width: calc(100% - 20px);
   }
 }
