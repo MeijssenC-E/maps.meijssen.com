@@ -4,7 +4,10 @@
   "description": "Topografie Trainer - Nederlandse woonplaatsen oefenen op een blinde kaart",
   "scripts": {
     "generate-data": "python3 scripts/generate_dataset.py && python3 scripts/generate_extra_features.py",
-    "generate-extra-data": "python3 scripts/generate_extra_features.py"
+    "generate-extra-data": "python3 scripts/generate_extra_features.py",
+    "generate-world-data": "python3 scripts/generate_world_data.py",
+    "import-flags": "python3 scripts/import_flags.py",
+    "validate-world-data": "python3 scripts/validate_world_data.py"
   },
   "devDependencies": {
     "mapshaper": "^0.7.101"

@@ -1,0 +1,100 @@
+{
+  "landen": {
+    "totaal": 197,
+    "microstaten_lt_1000_km2": 25,
+    "per_continent": {
+      "Afrika": 54,
+      "Azië": 48,
+      "Europa": 46,
+      "Noord-Amerika": 23,
+      "Oceanië": 14,
+      "Zuid-Amerika": 12
+    }
+  },
+  "steden": {
+    "tier_1": 197,
+    "tier_2_cumulatief": 681,
+    "tier_3_cumulatief": 978,
+    "hoofdsteden": 197,
+    "per_continent": {
+      "Afrika": 300,
+      "Azië": 250,
+      "Europa": 224,
+      "Noord-Amerika": 95,
+      "Oceanië": 37,
+      "Zuid-Amerika": 72
+    }
+  },
+  "rivieren": {
+    "tier_1": 20,
+    "tier_2_cumulatief": 45,
+    "tier_3_cumulatief": 70,
+    "per_continent": {
+      "Afrika": 9,
+      "Azië": 20,
+      "Europa": 19,
+      "Noord-Amerika": 11,
+      "Oceanië": 3,
+      "Zuid-Amerika": 8
+    }
+  },
+  "wateren": {
+    "tier_1": 25,
+    "tier_2_cumulatief": 65,
+    "tier_3_cumulatief": 107,
+    "per_subcategorie": {
+      "Meer": 29,
+      "Oceaan": 5,
+      "Zee": 56,
+      "Zeestraat": 17
+    },
+    "per_continent": {
+      "Afrika": 10,
+      "Azië": 26,
+      "Europa": 28,
+      "Noord-Amerika": 21,
+      "Oceanië": 11,
+      "Wereldwijd": 7,
+      "Zuid-Amerika": 4
+    }
+  },
+  "gebouwen_en_plaatsen": {
+    "tier_1": 38,
+    "tier_2_cumulatief": 90,
+    "tier_3_cumulatief": 142,
+    "per_subcategorie": {
+      "Gebouw": 39,
+      "Historische plaats": 52,
+      "Monument": 43,
+      "Wereldwonder": 8
+    },
+    "per_continent": {
+      "Afrika": 24,
+      "Azië": 37,
+      "Europa": 51,
+      "Noord-Amerika": 16,
+      "Oceanië": 6,
+      "Zuid-Amerika": 8
+    }
+  },
+  "bestandsgroottes": {
+    "world_countries.topo.json": {
+      "raw_kb": 287.9,
+      "gzipped_kb": 92.1
+    },
+    "world_cities.json": {
+      "raw_kb": 332.1,
+      "gzipped_kb": 47.0
+    },
+    "world_water_features.topo.json": {
+      "raw_kb": 277.7,
+      "gzipped_kb": 87.8
+    },
+    "world_landmarks.json": {
+      "raw_kb": 53.2,
+      "gzipped_kb": 11.8
+    },
+    "totaal_raw_kb": 950.9,
+    "totaal_gzipped_kb": 238.7
+  }
+}
