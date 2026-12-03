@@ -2,87 +2,421 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vlaggen - maps.meijssen.com</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polygon points=%221 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6%22/><line x1=%228%22 y1=%222%22 x2=%228%22 y2=%2218%22/><line x1=%2216%22 y1=%226%22 x2=%2216%22 y2=%2222%22/></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vlaggen - Topografie Trainer - maps.meijssen.com</title>
+  <meta name="description" content="Oefen alle 197 wereldvlaggen in drie oefenmodi: naam typen met voorstellen, 4-keuze vlag kiezen en het land aanwijzen op de 3D-wereldbol.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z%22/><line x1=%224%22 y1=%2222%22 x2=%224%22 y2=%2215%22/></svg>">
+
+  <!-- MapLibre GL CSS (for Op de kaart mode) -->
+  <link rel="stylesheet" href="../vendor/maplibre-gl.css">
+  <!-- Shared Navigation & Application Styling -->
   <link rel="stylesheet" href="../css/nav.css">
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: #0f172a;
-      background: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .top-nav-wrap {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 10;
-    }
-
-    .placeholder-card {
-      max-width: 420px;
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid rgba(15, 23, 42, 0.09);
-      border-radius: 16px;
-      padding: 32px 24px;
-      text-align: center;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-
-    .placeholder-title {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-
-    .placeholder-text {
-      font-size: 14px;
-      color: #64748b;
-      margin-bottom: 20px;
-    }
-
-    .back-link {
-      display: inline-block;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #2563eb;
-      text-decoration: none;
-    }
-
-    .back-link:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-  </style>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/world.css">
+  <link rel="stylesheet" href="../css/flags.css">
 </head>
-<body>
-  <div class="top-nav-wrap">
-    <nav class="site-nav-switcher" aria-label="Onderdeel kiezen">
-      <a href="../nl/" class="site-nav-link">NL</a>
-      <a href="../wereld/" class="site-nav-link">Wereld</a>
-      <a href="../vlaggen/" class="site-nav-link active" aria-current="page">Vlaggen</a>
-    </nav>
+<body class="flags-page" data-mode="type">
+  <div id="app-container">
+    <!-- Top-left controls: Shared page switcher, Settings button & Quick Oefenmodus switcher -->
+    <div class="top-left-controls flags-top-left">
+      <div class="flags-nav-row">
+        <nav class="site-nav-switcher" aria-label="Onderdeel kiezen">
+          <a href="../nl/" class="site-nav-link">NL</a>
+          <a href="../wereld/" class="site-nav-link">Wereld</a>
+          <a href="../vlaggen/" class="site-nav-link active" aria-current="page">Vlaggen</a>
+        </nav>
+
+        <button id="btn-settings-toggle" class="settings-toggle-btn" aria-label="Instellingen openen" aria-expanded="false" title="Instellingen (oefenmodus, voorstellen, kaartopties, continenten, voortgang)">
+          <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span class="settings-toggle-text">Instellingen</span>
+        </button>
+      </div>
+
+      <!-- Quick Oefenmodus pill switcher -->
+      <div class="mode-quick-switcher" role="tablist" aria-label="Oefenmodus kiezen">
+        <button type="button" class="mode-pill-btn active" data-quick-mode="type" role="tab" aria-selected="true" title="Vlag → Typ naam">
+          Typen
+        </button>
+        <button type="button" class="mode-pill-btn" data-quick-mode="choice" role="tab" aria-selected="false" title="Naam → Kies vlag (4 keuzes)">
+          4-keuze
+        </button>
+        <button type="button" class="mode-pill-btn" data-quick-mode="map" role="tab" aria-selected="false" title="Vlag → Wijs land aan op de kaart">
+          Op de kaart
+        </button>
+      </div>
+    </div>
+
+    <!-- Settings Panel (Dropdown/Flyout from top-left) -->
+    <div id="settings-backdrop" class="settings-backdrop" hidden></div>
+    <div id="settings-panel" class="settings-panel flags-settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-heading" hidden>
+      <div class="settings-header">
+        <div class="settings-title-wrap">
+          <h2 id="settings-heading" class="settings-title">Instellingen</h2>
+        </div>
+        <button id="btn-settings-close" class="btn-icon-close" aria-label="Instellingen sluiten" title="Sluiten (Escape)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="settings-content">
+        <!-- Oefenmodus Section -->
+        <section class="settings-section">
+          <div class="section-label">Oefenmodus</div>
+          <div class="segmented-control" role="radiogroup" aria-label="Oefenmodus selectie">
+            <button type="button" class="segment-btn active" data-mode-option="type" role="radio" aria-checked="true">
+              Typ naam
+            </button>
+            <button type="button" class="segment-btn" data-mode-option="choice" role="radio" aria-checked="false">
+              Kies vlag
+            </button>
+            <button type="button" class="segment-btn" data-mode-option="map" role="radio" aria-checked="false">
+              Op de kaart
+            </button>
+          </div>
+        </section>
+
+        <!-- Voorstellen bij typen Section -->
+        <section class="settings-section">
+          <div class="section-label">Voorstellen bij typen</div>
+          <div class="segmented-control" role="radiogroup" aria-label="Voorstellen tonen tijdens typen">
+            <button type="button" class="segment-btn active" data-suggestions="on" role="radio" aria-checked="true">
+              Aan
+            </button>
+            <button type="button" class="segment-btn" data-suggestions="off" role="radio" aria-checked="false">
+              Uit
+            </button>
+          </div>
+          <div id="suggestions-hint-text" class="margin-hint-text">
+            Toont klikbare landvoorstellen tijdens het typen (ook op aliassen zoals VS of VK).
+          </div>
+        </section>
+
+        <!-- Kaartmodus instellingen (Weergave, Kaartstijl, Marge) -->
+        <section class="settings-section">
+          <div class="section-label">Weergave (Op de kaart)</div>
+          <div class="segmented-control" role="radiogroup" aria-label="Kaartweergave selectie">
+            <button type="button" class="segment-btn active" data-projection="globe" role="radio" aria-checked="true">
+              3D Bol
+            </button>
+            <button type="button" class="segment-btn" data-projection="mercator" role="radio" aria-checked="false">
+              2D Kaart
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-label">Kaartstijl (Op de kaart)</div>
+          <div class="segmented-control" role="radiogroup" aria-label="Kaartstijl selectie">
+            <button type="button" class="segment-btn active" data-style="normal" role="radio" aria-checked="true">
+              Normaal
+            </button>
+            <button type="button" class="segment-btn" data-style="satellite" role="radio" aria-checked="false">
+              Satelliet
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-label">Marge (Op de kaart)</div>
+          <div class="segmented-control" role="radiogroup" aria-label="Toegestane foutmarge">
+            <button type="button" class="segment-btn" data-margin="precise" role="radio" aria-checked="false">
+              Precies
+            </button>
+            <button type="button" class="segment-btn active" data-margin="wide" role="radio" aria-checked="true">
+              Ruim
+            </button>
+          </div>
+          <div id="margin-hint-text" class="margin-hint-text">
+            Ruim: Landen 50 km
+          </div>
+        </section>
+
+        <!-- Continent Filter Section -->
+        <section class="settings-section">
+          <div class="section-header">
+            <span class="section-label">Continenten</span>
+            <div class="province-quick-actions">
+              <button type="button" id="btn-cont-all" class="link-btn">Hele wereld</button>
+              <span class="link-sep">/</span>
+              <button type="button" id="btn-cont-clear" class="link-btn">Geen</button>
+            </div>
+          </div>
+          <div id="continent-grid" class="province-grid continent-grid" role="group" aria-label="Continent selectie">
+            <!-- Dynamically populated 6 continent checkboxes -->
+          </div>
+        </section>
+
+        <!-- Voortgang & LocalStorage Section -->
+        <section class="settings-section settings-section-progress">
+          <div class="section-label">Voortgang per Oefenmodus</div>
+          <div class="storage-stats-card">
+            <div class="stat-row">
+              <span class="stat-text">Actieve modus (<span id="stats-active-mode-name">Typ naam</span>):</span>
+              <span class="stat-num"><strong id="stats-current-mastered">0</strong> / <span id="stats-current-total">197</span> (<span id="stats-current-pct">0%</span>)</span>
+            </div>
+            <div id="stats-mode-breakdown" class="stats-category-breakdown"></div>
+          </div>
+          <button type="button" id="btn-reset-progress" class="btn btn-warning-outline btn-block">
+            Voortgang resetten
+          </button>
+        </section>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         CARD WORKSPACE (Modus 1: Typ naam & Modus 2: Kies vlag)
+         ==================================================================== -->
+    <main id="card-workspace" class="flags-workspace">
+      <div class="flags-card">
+        <!-- Card Header: Mode label, Continent badge & Progress -->
+        <div class="flags-card-header">
+          <div class="flags-header-left">
+            <span id="card-mode-label" class="flags-mode-badge">Vlag → Typ naam</span>
+            <span id="card-filter-badge" class="flags-filter-badge">Hele wereld</span>
+          </div>
+          <div class="progress-info">
+            <div class="progress-bar-track">
+              <div id="card-progress-fill" class="progress-bar-fill"></div>
+            </div>
+            <span><strong id="card-mastered-count">0</strong> / <span id="card-pool-total">197</span> beheerst</span>
+          </div>
+        </div>
+
+        <!-- Empty / Completed state inside card -->
+        <div id="card-empty-state" class="flags-empty-state" hidden>
+          <h2 id="card-empty-title" class="flags-empty-title">Geen landen geselecteerd</h2>
+          <p id="card-empty-text" class="flags-empty-text">
+            Selecteer minstens één continent in Instellingen om te oefenen.
+          </p>
+          <button type="button" id="btn-card-open-settings" class="btn btn-primary">Instellingen openen</button>
+        </div>
+
+        <!-- MODUS 1: Vlag -> Typ naam -->
+        <section id="mode-type-panel" class="mode-panel" aria-label="Vlag herkennen en naam typen">
+          <div class="flag-hero-stage">
+            <img id="type-flag-img" class="flag-hero-img" src="" alt="Vlag van te raden land" decoding="async">
+          </div>
+
+          <div class="type-input-section">
+            <div class="type-input-row">
+              <div class="autocomplete-wrap">
+                <input
+                  id="type-input"
+                  type="text"
+                  class="flag-text-input"
+                  placeholder="Typ de naam van dit land..."
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-label="Typ de naam van dit land"
+                  aria-autocomplete="list"
+                  aria-controls="suggestions-list"
+                  aria-expanded="false"
+                >
+                <ul id="suggestions-list" class="suggestions-list" role="listbox" aria-label="Landvoorstellen" hidden></ul>
+              </div>
+              <button type="button" id="btn-type-submit" class="btn btn-primary" title="Controleer je gok (Enter)">
+                <span>OK</span>
+                <span class="kbd-shortcut">Enter</span>
+              </button>
+            </div>
+
+            <div class="type-secondary-actions">
+              <button type="button" id="btn-type-reveal" class="link-btn reveal-link-btn">
+                Weet ik niet / Toon antwoord
+              </button>
+              <span id="type-hint-shortcut" class="type-hint-shortcut">Tip: gebruik ↑↓ en Enter voor voorstellen</span>
+            </div>
+          </div>
+
+          <!-- Feedback & Next row for Type mode -->
+          <div id="type-feedback-area" class="card-feedback-area" hidden>
+            <div id="type-feedback-banner" class="card-feedback-banner">
+              <div class="card-feedback-copy">
+                <div id="type-feedback-headline" class="card-feedback-headline"></div>
+                <div id="type-feedback-details" class="card-feedback-details"></div>
+              </div>
+              <button type="button" id="btn-type-next" class="btn btn-next" title="Volgende vlag (Enter / Spatie)">
+                <span>Volgende</span>
+                <span class="kbd-shortcut">Enter</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- MODUS 2: Naam -> Kies vlag (4-keuze) -->
+        <section id="mode-choice-panel" class="mode-panel" aria-label="Kies de juiste vlag" hidden>
+          <div class="choice-prompt">
+            <span class="choice-kicker">Welke vlag hoort bij</span>
+            <h1 id="choice-country-name" class="choice-country-name">Laden...</h1>
+          </div>
+
+          <div id="choice-grid" class="choice-grid" role="group" aria-label="Vier vlaggen om uit te kiezen">
+            <!-- 4 dynamic flag option buttons -->
+          </div>
+
+          <!-- Feedback & Next row for Choice mode -->
+          <div id="choice-feedback-area" class="card-feedback-area" hidden>
+            <div id="choice-feedback-banner" class="card-feedback-banner">
+              <div class="card-feedback-copy">
+                <div id="choice-feedback-headline" class="card-feedback-headline"></div>
+                <div id="choice-feedback-details" class="card-feedback-details"></div>
+              </div>
+              <button type="button" id="btn-choice-next" class="btn btn-next" title="Volgende vlag (Enter / Spatie)">
+                <span>Volgende</span>
+                <span class="kbd-shortcut">Spatie</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ====================================================================
+         MAP WORKSPACE (Modus 3: Vlag -> Wijs land aan op de kaart)
+         ==================================================================== -->
+    <div id="map-workspace" class="map-workspace" hidden>
+      <!-- Top-right quick controls: 3D/2D projection & Normal/Satellite -->
+      <div class="top-right-controls">
+        <div class="map-style-toggle" role="group" aria-label="Weergave selectie">
+          <button type="button" id="proj-globe" class="style-btn active" title="Interactieve 3D-wereldbol">
+            3D Bol
+          </button>
+          <button type="button" id="proj-mercator" class="style-btn" title="Platte 2D-wereldkaart">
+            2D Kaart
+          </button>
+        </div>
+
+        <div class="map-style-toggle" role="group" aria-label="Kaartstijl selectie">
+          <button type="button" id="style-normal" class="style-btn active" title="Blinde kaart zonder labels">
+            Normaal
+          </button>
+          <button type="button" id="style-sat" class="style-btn" title="Blinde satelliet-luchtfoto zonder labels">
+            Satelliet
+          </button>
+        </div>
+      </div>
+
+      <!-- Opdrachtbalk (Center top prompt card with Flag) -->
+      <div class="top-header-bar flags-map-header-bar">
+        <div class="prompt-card flags-map-prompt-card">
+          <div class="prompt-main-row">
+            <div class="map-flag-prompt-left">
+              <button type="button" id="btn-map-flag-zoom" class="map-flag-thumb-btn" title="Klik om vlag te vergroten" aria-label="Vergroot deze vlag">
+                <img id="map-flag-img" class="map-flag-thumb-img" src="" alt="Vlag van te raden land" decoding="async">
+              </button>
+              <div class="target-container">
+                <div class="target-title-wrap">
+                  <span id="map-target-title" class="target-name map-flag-title">Welk land hoort bij deze vlag?</span>
+                  <span id="map-target-badge" class="target-badge">Vlag</span>
+                </div>
+                <div id="map-target-details" class="target-hint" hidden></div>
+              </div>
+            </div>
+
+            <div class="action-controls">
+              <button type="button" id="btn-map-ok" class="btn btn-primary" disabled title="Bevestig je gok (Enter)">
+                <span>OK</span>
+                <span class="kbd-shortcut">Enter</span>
+              </button>
+              <button type="button" id="btn-map-next" class="btn btn-next" hidden title="Volgende vlag (Spatie / Enter)">
+                <span>Volgende</span>
+                <span class="kbd-shortcut">Spatie</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="map-prompt-sub-row" class="prompt-sub-row" hidden>
+            <div class="progress-info">
+              <span>Voortgang</span>
+              <div class="progress-bar-track">
+                <div id="map-progress-fill" class="progress-bar-fill"></div>
+              </div>
+              <span><strong id="map-mastered-count">0</strong> / <span id="map-pool-total">197</span></span>
+            </div>
+
+            <div id="map-feedback-box" class="feedback-box">
+              <span id="map-feedback-text"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fullscreen MapLibre GL Globe / 2D Map Viewport -->
+      <div id="map"></div>
+    </div>
+
+    <!-- Flag Zoom Lightbox (for inspecting fine details in Map mode) -->
+    <div id="flag-zoom-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Vergrote weergave van vlag" hidden>
+      <div class="flag-zoom-card">
+        <button type="button" id="btn-flag-zoom-close" class="btn-icon-close flag-zoom-close" aria-label="Sluiten (Escape)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <div class="flag-zoom-stage">
+          <img id="flag-zoom-img" class="flag-zoom-img" src="" alt="Vergrote vlag">
+        </div>
+        <div class="flag-zoom-caption">Klik buiten de vlag of druk op Escape om te sluiten</div>
+      </div>
+    </div>
+
+    <!-- Reset Progress Confirmation Modal -->
+    <div id="reset-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" hidden>
+      <div class="modal-card">
+        <h2 id="reset-modal-title" class="modal-title">Voortgang resetten</h2>
+        <p id="reset-modal-text" class="modal-text">
+          Kies of je alleen de voortgang van de huidige oefenmodus wilt wissen, of van alle drie de vlaggen-oefenmodi.
+        </p>
+        <div class="modal-actions modal-actions-stack">
+          <button type="button" id="btn-confirm-reset-mode" class="btn btn-primary">Alleen huidige modus resetten</button>
+          <button type="button" id="btn-confirm-reset-all" class="btn btn-danger">Alle vlaggen-voortgang resetten</button>
+          <button type="button" id="btn-cancel-reset" class="btn btn-secondary">Annuleren</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion Celebration Modal -->
+    <div id="completion-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="completion-title" hidden>
+      <div class="modal-card">
+        <h2 id="completion-title" class="modal-title">Selectie voltooid</h2>
+        <p id="completion-message" class="modal-text">
+          Je hebt alle vlaggen in deze selectie <strong>Beheerst</strong>.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="btn-restart" class="btn btn-primary">
+            Opnieuw spelen
+          </button>
+          <button type="button" id="btn-open-settings-from-modal" class="btn btn-secondary">
+            Instellingen
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <main class="placeholder-card">
-    <h1 class="placeholder-title">Vlaggen</h1>
-    <p class="placeholder-text">Binnenkort beschikbaar.</p>
-    <a href="../" class="back-link">&larr; Terug naar overzicht</a>
-  </main>
+  <!-- Vendor dependencies -->
+  <script src="../vendor/maplibre-gl.js"></script>
+  <script src="../vendor/topojson-client.min.js"></script>
+  <!-- Spherical geometry & reusable 3D/2D WorldGlobe component -->
+  <script src="../js/world-geometry.js"></script>
+  <script src="../js/world-globe.js"></script>
+  <!-- Main /vlaggen/ application script -->
+  <script src="../js/flags-app.js"></script>
 </body>
 </html>

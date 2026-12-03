@@ -1,0 +1,749 @@
+/* ==========================================================================
+   Vlaggen Trainer (maps.meijssen.com/vlaggen)
+   Extends css/nav.css, css/style.css & css/world.css for all 3 Oefenmodi:
+   1. Vlag -> Typ naam (type)
+   2. Naam -> Kies vlag (choice)
+   3. Vlag -> Wijs land aan op de kaart (map)
+   ========================================================================== */
+
+body.flags-page {
+  background: radial-gradient(circle at 20% 0%, #eff6ff 0%, #f1f5f9 48%, #e2e8f0 100%);
+}
+
+body.flags-page[data-mode="map"] {
+  background: #0b1322;
+}
+
+/* --------------------------------------------------------------------------
+   Top-left navigation + Settings + Quick Oefenmodus pill switcher
+   -------------------------------------------------------------------------- */
+.flags-top-left {
+  gap: 8px;
+}
+
+.flags-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mode-quick-switcher {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  outline: 1px solid var(--glass-border-outer);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow-sm);
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mode-pill-btn {
+  background: transparent;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-sub);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.mode-pill-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.mode-pill-btn.active {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.flags-settings-panel {
+  top: 102px;
+  max-height: calc(100vh - 118px);
+}
+
+/* --------------------------------------------------------------------------
+   Card Workspace (Modus 1: Typ naam & Modus 2: Kies vlag)
+   -------------------------------------------------------------------------- */
+.flags-workspace {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 20px 32px;
+}
+
+.flags-card {
+  width: min(680px, 100%);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  outline: 1px solid var(--glass-border-outer);
+  border-radius: 20px;
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  padding: 22px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.flags-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.flags-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.flags-mode-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.flags-filter-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Empty / Completed inline card state */
+.flags-empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.flags-empty-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.flags-empty-text {
+  font-size: 14px;
+  color: var(--text-sub);
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Modus 1: Vlag -> Typ naam
+   -------------------------------------------------------------------------- */
+.flag-hero-stage {
+  background: linear-gradient(180deg, #e8eef5 0%, #e2e8f0 100%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 16px;
+  padding: 24px 28px;
+  min-height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.flag-hero-img {
+  display: block;
+  max-width: 100%;
+  max-height: 196px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  /* Traces actual silhouette (even Nepal's pennants) & frames white-field flags crisply */
+  filter: drop-shadow(0 6px 16px rgba(15, 23, 42, 0.16)) drop-shadow(0 0 1px rgba(15, 23, 42, 0.24));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.type-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.type-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.autocomplete-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.flag-text-input {
+  width: 100%;
+  padding: 12px 15px;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--text-main);
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 23, 42, 0.16);
+  border-radius: var(--radius-md);
+  outline: none;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.flag-text-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.flag-text-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.flag-text-input:disabled {
+  background: #f8fafc;
+  color: var(--text-sub);
+  cursor: default;
+}
+
+.suggestions-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  list-style: none;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  padding: 5px;
+  max-height: 264px;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-main);
+  transition: background 0.1s ease;
+}
+
+.suggestion-item:hover,
+.suggestion-item.active {
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--accent);
+}
+
+.suggestion-main {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.suggestion-name {
+  font-weight: 600;
+}
+
+.suggestion-alias-hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.suggestion-item.active .suggestion-alias-hint {
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.suggestion-continent {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.type-secondary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.reveal-link-btn {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.reveal-link-btn:hover {
+  color: var(--text-main);
+}
+
+.type-hint-shortcut {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Modus 2: Naam -> Kies vlag (4-keuze)
+   -------------------------------------------------------------------------- */
+.choice-prompt {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 2px;
+}
+
+.choice-kicker {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.choice-country-name {
+  font-size: clamp(22px, 3.6vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-main);
+  line-height: 1.18;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.choice-card {
+  position: relative;
+  background: linear-gradient(180deg, #edf2f7 0%, #e6edf5 100%);
+  border: 2px solid rgba(15, 23, 42, 0.1);
+  border-radius: 14px;
+  padding: 18px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  min-height: 148px;
+}
+
+.choice-card:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+  background: linear-gradient(180deg, #f5f8fc 0%, #eaf1fa 100%);
+}
+
+.choice-card:disabled {
+  cursor: default;
+}
+
+.choice-key-badge {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.choice-flag-wrap {
+  width: 100%;
+  height: 98px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.choice-flag-img {
+  max-width: 100%;
+  max-height: 94px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.16)) drop-shadow(0 0 1px rgba(15, 23, 42, 0.24));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.choice-card-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+  line-height: 1.25;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  animation: fadeIn 0.18s ease;
+}
+
+.choice-card.is-correct {
+  border-color: #16a34a;
+  background: rgba(220, 252, 231, 0.82);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+}
+
+.choice-card.is-correct .choice-key-badge {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
+.choice-card.is-wrong {
+  border-color: #dc2626;
+  background: rgba(254, 226, 226, 0.84);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.choice-card.is-wrong .choice-key-badge {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.choice-card.is-dimmed {
+  opacity: 0.72;
+}
+
+/* --------------------------------------------------------------------------
+   Card Feedback Banner (Shared by Modus 1 & Modus 2)
+   -------------------------------------------------------------------------- */
+.card-feedback-area {
+  animation: fadeIn 0.16s ease;
+}
+
+.card-feedback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(248, 250, 252, 0.9);
+}
+
+.card-feedback-banner.success {
+  background: rgba(220, 252, 231, 0.75);
+  border-color: rgba(134, 239, 172, 0.9);
+}
+
+.card-feedback-banner.incorrect {
+  background: rgba(254, 226, 226, 0.74);
+  border-color: rgba(252, 165, 165, 0.9);
+}
+
+.card-feedback-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.card-feedback-headline {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.card-feedback-banner.success .card-feedback-headline {
+  color: var(--success);
+}
+
+.card-feedback-banner.incorrect .card-feedback-headline {
+  color: #b91c1c;
+}
+
+.card-feedback-details {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-sub);
+  line-height: 1.35;
+}
+
+/* --------------------------------------------------------------------------
+   Modus 3: Vlag -> Wijs land aan op de kaart (Map Workspace)
+   -------------------------------------------------------------------------- */
+.map-workspace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.flags-map-header-bar {
+  width: min(calc(100% - 460px), 600px);
+}
+
+.flags-map-prompt-card {
+  padding: 11px 16px;
+}
+
+.map-flag-prompt-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.map-flag-thumb-btn {
+  flex-shrink: 0;
+  width: 90px;
+  height: 60px;
+  padding: 5px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #eef2f7 0%, #e2e8f0 100%);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.map-flag-thumb-btn:hover {
+  transform: scale(1.03);
+  border-color: rgba(37, 99, 235, 0.5);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+.map-flag-thumb-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.2));
+}
+
+.map-flag-title {
+  font-size: 18px;
+}
+
+/* Flag Zoom Lightbox */
+.flag-zoom-card {
+  position: relative;
+  width: min(560px, calc(100vw - 32px));
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.flag-zoom-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.flag-zoom-stage {
+  width: 100%;
+  min-height: 240px;
+  background: linear-gradient(180deg, #e8eef5 0%, #dde5f0 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flag-zoom-img {
+  max-width: 100%;
+  max-height: 280px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 20px rgba(15, 23, 42, 0.2)) drop-shadow(0 0 1px rgba(15, 23, 42, 0.25));
+}
+
+.flag-zoom-caption {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Stacked reset modal actions */
+.modal-actions-stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.modal-actions-stack .btn {
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive adjustments
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .flags-map-header-bar {
+    top: 98px;
+    width: calc(100% - 24px);
+    max-width: 600px;
+  }
+}
+
+@media (max-width: 720px) {
+  .flags-workspace {
+    padding: 104px 12px 24px;
+    align-items: flex-start;
+  }
+
+  .flags-card {
+    padding: 16px 16px 20px;
+    gap: 16px;
+    border-radius: 16px;
+  }
+
+  .flag-hero-stage {
+    min-height: 170px;
+    padding: 16px;
+  }
+
+  .flag-hero-img {
+    max-height: 150px;
+  }
+
+  .type-input-row {
+    flex-direction: column;
+  }
+
+  .type-input-row .btn {
+    width: 100%;
+  }
+
+  .choice-grid {
+    gap: 10px;
+  }
+
+  .choice-card {
+    padding: 14px 10px 10px;
+    min-height: 122px;
+  }
+
+  .choice-flag-wrap {
+    height: 76px;
+  }
+
+  .choice-flag-img {
+    max-height: 72px;
+  }
+
+  .card-feedback-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-feedback-banner .btn {
+    width: 100%;
+  }
+
+  .map-flag-thumb-btn {
+    width: 72px;
+    height: 48px;
+  }
+
+  .map-flag-title {
+    font-size: 15.5px;
+  }
+
+  .flags-settings-panel {
+    top: 94px;
+    max-height: calc(100vh - 106px);
+  }
+}
+
+@media (max-width: 640px) {
+  .flags-top-left {
+    top: 8px;
+    left: 8px;
+    gap: 6px;
+  }
+
+  .flags-nav-row {
+    gap: 6px;
+  }
+
+  .mode-pill-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+
+  .flags-map-header-bar {
+    top: 86px;
+    width: calc(100% - 16px);
+  }
+}
