@@ -1247,7 +1247,7 @@
       markCurrentTargetMastered();
       showTypeFeedback(
         true,
-        `Goed! ${targetProps.name} — Beheerst`,
+        `Goed! ${targetProps.name}`,
         formatCountryDetails(state.currentTarget)
       );
     } else {
@@ -1282,7 +1282,7 @@
       markCurrentTargetMastered();
       showTypeFeedback(
         true,
-        `Goed! ${targetProps.name} — Beheerst`,
+        `Goed! ${targetProps.name}`,
         formatCountryDetails(state.currentTarget)
       );
       return;
@@ -1418,7 +1418,7 @@
     if (isCorrect) {
       markCurrentTargetMastered();
       el.choiceFeedbackBanner.className = 'card-feedback-banner success';
-      el.choiceFeedbackHeadline.textContent = `Goed! ${targetProps.name} — Beheerst`;
+      el.choiceFeedbackHeadline.textContent = `Goed! ${targetProps.name}`;
       el.choiceFeedbackDetails.textContent = formatCountryDetails(state.currentTarget);
       renderGuessLine(el.choiceFeedbackGuess, null);
     } else {
