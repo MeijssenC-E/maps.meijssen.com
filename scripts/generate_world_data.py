@@ -245,8 +245,9 @@ def build_countries_and_cities(cache_dir: Path, config: dict):
                 add_alias(cldr_v)
         add_alias(mc["name"]["common"])
 
-        # Area & microstate
+        # Area, population & microstate
         area_km2 = round(float(mc.get("area") or 0), 1)
+        population = int(round(float(ne_props.get("POP_EST") or 0)))
         is_microstate = area_km2 < 1000.0
         label_point = [round(float(ne_props["LABEL_X"]), 4), round(float(ne_props["LABEL_Y"]), 4)]
 
@@ -364,6 +365,7 @@ def build_countries_and_cities(cache_dir: Path, config: dict):
             "continent": continent,
             "capital": cap_name,
             "areaKm2": area_km2,
+            "population": population,
             "isMicrostate": is_microstate,
             "labelPoint": label_point,
             "similarFlags": similar_map.get(iso2, []),

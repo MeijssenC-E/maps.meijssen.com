@@ -412,6 +412,7 @@
     typeFeedbackBanner: document.getElementById('type-feedback-banner'),
     typeFeedbackHeadline: document.getElementById('type-feedback-headline'),
     typeFeedbackDetails: document.getElementById('type-feedback-details'),
+    typeFeedbackGuess: document.getElementById('type-feedback-guess'),
     btnTypeNext: document.getElementById('btn-type-next'),
 
     // Modus 2: Choice
@@ -422,6 +423,7 @@
     choiceFeedbackBanner: document.getElementById('choice-feedback-banner'),
     choiceFeedbackHeadline: document.getElementById('choice-feedback-headline'),
     choiceFeedbackDetails: document.getElementById('choice-feedback-details'),
+    choiceFeedbackGuess: document.getElementById('choice-feedback-guess'),
     btnChoiceNext: document.getElementById('btn-choice-next'),
 
     // Modus 3: Map
@@ -486,7 +488,52 @@
         : Math.round(p.areaKm2).toLocaleString('nl-NL');
       parts.push(`${areaStr} km²`);
     }
+    if (typeof p.population === 'number' && p.population > 0) {
+      parts.push(`${Math.round(p.population).toLocaleString('nl-NL')} inwoners`);
+    }
     return parts.join(' · ');
+  }
+
+  function iso2ToFlagEmoji(iso2) {
+    const code = String(iso2 || '').trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code)) return '';
+    return String.fromCodePoint(0x1f1e6 + code.charCodeAt(0) - 65, 0x1f1e6 + code.charCodeAt(1) - 65);
+  }
+
+  function renderGuessLine(containerEl, guessOption) {
+    if (!containerEl) return;
+    containerEl.innerHTML = '';
+    if (!guessOption) {
+      containerEl.hidden = true;
+      return;
+    }
+
+    if (guessOption.feature) {
+      const guessedProps = getProps(guessOption.feature);
+      const guessedId = getCountryId(guessOption.feature);
+      const label = document.createElement('span');
+      label.textContent = `Jouw gok: ${guessedProps.name}`;
+      containerEl.appendChild(label);
+
+      if (guessedId) {
+        const img = document.createElement('img');
+        img.className = 'feedback-guess-flag';
+        img.src = getFlagUrl(guessedId);
+        img.alt = iso2ToFlagEmoji(guessedId) || `Vlag van ${guessedProps.name}`;
+        img.decoding = 'async';
+        containerEl.appendChild(img);
+      }
+      containerEl.hidden = false;
+      return;
+    }
+
+    if (guessOption.raw) {
+      containerEl.textContent = `Jouw gok: "${guessOption.raw}"`;
+      containerEl.hidden = false;
+      return;
+    }
+
+    containerEl.hidden = true;
   }
 
   function formatDistanceKm(km) {
@@ -1170,7 +1217,7 @@
     });
   }
 
-  function showTypeFeedback(isCorrect, headline, details) {
+  function showTypeFeedback(isCorrect, headline, details, guessOption) {
     state.isFeedbackPhase = true;
     closeSuggestionsDropdown();
 
@@ -1181,6 +1228,7 @@
     el.typeFeedbackBanner.className = 'card-feedback-banner ' + (isCorrect ? 'success' : 'incorrect');
     el.typeFeedbackHeadline.textContent = headline;
     el.typeFeedbackDetails.textContent = details;
+    renderGuessLine(el.typeFeedbackGuess, guessOption);
     el.typeFeedbackArea.hidden = false;
     el.btnTypeNext.focus();
   }
@@ -1206,7 +1254,8 @@
       showTypeFeedback(
         false,
         `Helaas, dit is ${targetProps.name}`,
-        `Jouw gok: ${guessedProps.name} · ${formatCountryDetails(state.currentTarget)}`
+        formatCountryDetails(state.currentTarget),
+        { feature: guessedFeature }
       );
     }
   }
@@ -1248,7 +1297,8 @@
     showTypeFeedback(
       false,
       `Helaas, dit is ${targetProps.name}`,
-      `Jouw gok: "${raw}" · ${formatCountryDetails(state.currentTarget)}`
+      formatCountryDetails(state.currentTarget),
+      { raw }
     );
   }
 
@@ -1370,10 +1420,12 @@
       el.choiceFeedbackBanner.className = 'card-feedback-banner success';
       el.choiceFeedbackHeadline.textContent = `Goed! ${targetProps.name} — Beheerst`;
       el.choiceFeedbackDetails.textContent = formatCountryDetails(state.currentTarget);
+      renderGuessLine(el.choiceFeedbackGuess, null);
     } else {
       el.choiceFeedbackBanner.className = 'card-feedback-banner incorrect';
-      el.choiceFeedbackHeadline.textContent = `Helaas, je koos ${chosenProps.name}`;
-      el.choiceFeedbackDetails.textContent = `De groene vlag hoort bij ${targetProps.name} (${formatCountryDetails(state.currentTarget)}).`;
+      el.choiceFeedbackHeadline.textContent = `Helaas, dit is ${targetProps.name}`;
+      el.choiceFeedbackDetails.textContent = formatCountryDetails(state.currentTarget);
+      renderGuessLine(el.choiceFeedbackGuess, { feature: chosenFeature });
     }
 
     el.choiceFeedbackArea.hidden = false;

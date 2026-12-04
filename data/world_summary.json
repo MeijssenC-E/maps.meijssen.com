@@ -79,8 +79,8 @@
   },
   "bestandsgroottes": {
     "world_countries.topo.json": {
-      "raw_kb": 287.9,
-      "gzipped_kb": 92.1
+      "raw_kb": 292.0,
+      "gzipped_kb": 93.3
     },
     "world_cities.json": {
       "raw_kb": 332.1,
@@ -94,7 +94,7 @@
       "raw_kb": 53.2,
       "gzipped_kb": 11.8
     },
-    "totaal_raw_kb": 950.9,
-    "totaal_gzipped_kb": 238.7
+    "totaal_raw_kb": 955.0,
+    "totaal_gzipped_kb": 239.9
   }
 }
